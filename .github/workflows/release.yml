@@ -20,6 +20,7 @@ jobs:
           cache: "yarn"
       - run: yarn install --immutable
       - run: yarn build
+      - run: yarn test --ci
       - run: npm publish --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
