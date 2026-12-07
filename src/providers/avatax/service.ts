@@ -59,7 +59,7 @@ export class AvataxTaxProvider implements ITaxProvider {
     context: TaxCalculationContext
   ): Promise<(ItemTaxLineDTO | ShippingTaxLineDTO)[]> {
     this.logger.debug(
-      `Starting tax calculation with AvaTax for ${itemLines.length} item lines and ${shippingLines.length} shipping lines. Postal code: ${context.address.postal_code}`
+      `Starting tax calculation with AvaTax for ${itemLines.length} item lines and ${shippingLines.length} shipping lines. Postal code: ${context.address?.postal_code}`
     );
 
     if (itemLines.length === 0 && shippingLines.length === 0) {
@@ -129,7 +129,7 @@ export class AvataxTaxProvider implements ITaxProvider {
       return false;
     }
 
-    if (address.country_code === "US" && !address.province_code) {
+    if (address.country_code.toLowerCase() === "us" && !address.province_code) {
       this.logger.debug(
         "Missing required address field: province_code for US address"
       );
