@@ -26,6 +26,7 @@
 - [Features](#features)
 - [Quick Start](#quick-start)
 - [Configuration Options](#configuration-options)
+- [Environment Variables](#environment-variables)
 - [Advanced Usage](#advanced-usage)
 - [How the plugin works?](#how-the-plugin-works)
 - [Troubleshooting](#troubleshooting)
@@ -63,11 +64,11 @@ import { defineConfig } from "@medusajs/framework/utils";
 import { withAvalaraPlugin, AvalaraPluginOptions } from "@u11d/medusa-avalara";
 
 const avalaraPluginOptions: AvalaraPluginOptions = {
-  accountId: 0, // Your Avalara account ID
-  licenseKey: "YOUR_LICENSE_KEY",
-  environment: "sandbox",
-  companyId: 0, // Your Avalara company ID
-  companyCode: "DEFAULT",
+  accountId: Number(process.env.AVALARA_ACCOUNT_ID), // Your Avalara account ID
+  licenseKey: process.env.AVALARA_LICENSE_KEY!,
+  environment: process.env.AVALARA_ENVIRONMENT === "production" ? "production" : "sandbox",
+  companyId: Number(process.env.AVALARA_COMPANY_ID), // Your Avalara company ID
+  companyCode: process.env.AVALARA_COMPANY_CODE || "DEFAULT",
   defaultTaxCode: "PC040100", // Clothing and related products (business-to-customer)-general
 };
 
@@ -106,7 +107,7 @@ For accurate tax calculations and optimal API efficiency, we recommend the follo
 > - **Automatic Taxes Setting**: The region's `Automatic Taxes` configuration significantly impacts API efficiency. When enabled, Medusa automatically calls the tax provider multiple times during checkout (on address changes, shipping method selection, etc.), increasing Avalara API requests. For better performance and cost control, **disable automatic taxes** and manually trigger calculations via `POST /store/carts/{id}/taxes` after the shipping method is selected.
 > - **Tax Recalculation**: Medusa doesn't automatically recalculate taxes when cart properties change (quantity, address, discounts). Always call `POST /store/carts/${cartId}/taxes` before checkout to ensure accurate amounts. See [issue #13929](https://github.com/medusajs/medusa/issues/13929)
 > - The `withAvalaraPlugin` wrapper handles plugin modules registration and dependency injection automatically. See [Manual Module Registration](#manual-module-registration) section if you need to understand what the helper does or configure modules manually
-> - You can use environment variables instead of hardcoding options, especially important for credentials like `accountId` and `licenseKey`
+> - Keep credentials such as `accountId` and `licenseKey` in environment variables rather than in code. See [Environment Variables](#environment-variables) for the full list
 > - The example above will use `PC040100` for each product. See [Advanced Usage](#advanced-usage) for assigning specific tax codes to individual products
 > - The plugin automatically syncs your Medusa stock locations with Avalara locations on startup for accurate tax calculations. However, since Medusa doesn't emit events for stock location changes, if you create or update a location after startup, you'll need to either restart the app or manually call `POST /admin/avalara-cache/feed` to refresh the cache
 > - The plugin fully supports tax-inclusive pricing and automatically respects the region's tax-inclusive preferences
@@ -150,6 +151,37 @@ Access your Avalara dashboard to obtain the required credentials:
 | `machineName`              | `string`                    | ❌       | -            | Machine identifier                                                                                                       |
 | `defaultTaxCode`           | `string`                    | ❌       | -            | Default tax code for products                                                                                            |
 | `shippingTaxCode`          | `string`                    | ❌       | `"FR020100"` | Tax code for shipping                                                                                                    |
+
+## Environment Variables
+
+The plugin reads exactly one environment variable on its own:
+
+| Variable    | Required | Default | Description                                                                                                                                  |
+| ----------- | -------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LOG_LEVEL` | ❌       | -       | When set to `debug`, the AvaTax client logs every request and response (including payloads) through the Medusa logger. Otherwise only errors are logged. Avoid `debug` in production. |
+
+Every other setting is passed through the plugin options above, so you choose the variable names in your `medusa-config.ts`. The [Quick Start](#2-basic-medusa-config) example uses these:
+
+| Variable               | Maps to option | Notes                                              |
+| ---------------------- | -------------- | -------------------------------------------------- |
+| `AVALARA_ACCOUNT_ID`   | `accountId`    | Convert with `Number(...)` – the option must be a number |
+| `AVALARA_LICENSE_KEY`  | `licenseKey`   | Secret – never commit it                           |
+| `AVALARA_ENVIRONMENT`  | `environment`  | `sandbox` or `production`                          |
+| `AVALARA_COMPANY_ID`   | `companyId`    | Convert with `Number(...)` – the option must be a number |
+| `AVALARA_COMPANY_CODE` | `companyCode`  | Company code from the AvaTax dashboard             |
+
+Example `.env`:
+
+```bash
+AVALARA_ACCOUNT_ID=1100000000
+AVALARA_LICENSE_KEY=your-license-key
+AVALARA_ENVIRONMENT=sandbox
+AVALARA_COMPANY_ID=1234567
+AVALARA_COMPANY_CODE=DEFAULT
+# LOG_LEVEL=debug
+```
+
+Optional options (`machineName`, `defaultTaxCode`, `shippingTaxCode`) may also come from environment variables; an unset variable (`undefined`) is treated as "not provided".
 
 ## Advanced Usage
 

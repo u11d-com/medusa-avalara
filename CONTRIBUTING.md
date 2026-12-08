@@ -38,7 +38,9 @@ usage, and any backward-compatibility considerations.
 
 1. Create a feature branch from `main`.
 2. Keep changes focused; one logical change per PR if possible.
-3. Run linters, type checks, and build locally.
+3. Run the unit tests (`yarn test`) and the build (`yarn build`) locally. CI runs
+   both on every pull request. Add or update tests in `src/__tests__` for any
+   behaviour you change.
 4. Open a PR against upstream `main` with a descriptive title and summary.
 
 ## Coding style
