@@ -29,7 +29,8 @@ export class AvataxOptionsValidator {
   }
 
   private static validateOptionalField(name: string, value: object): void {
-    if (!(name in value)) {
+    // Treat an explicit `undefined` (e.g. an unset env var) as "not provided".
+    if (!(name in value) || value[name] === undefined) {
       return;
     }
 

@@ -83,7 +83,8 @@ export class AvataxConverter {
     transactionModel.type = type;
     transactionModel.date = new Date();
     transactionModel.customerCode = context.customer?.id || "GUEST";
-    (
+    transactionModel.currencyCode =
+      (
       itemLines[0]?.line_item.currency_code ||
       shippingLines[0]?.shipping_line.currency_code
     )?.toUpperCase() || "USD";
@@ -314,9 +315,15 @@ export class AvataxConverter {
           taxLines.push(shippingTaxLine);
         });
       } else {
-        const itemLine = itemLines.find(
-          (line) => line.line_item.product_id === avataxLine.itemCode
-        );
+        // Lines are sent with `number: line_item.id`, which AvaTax echoes back as
+        // `lineNumber`. Matching on it keeps two variants of one product apart.
+        const itemLine =
+          itemLines.find(
+            (line) => line.line_item.id === avataxLine.lineNumber
+          ) ??
+          itemLines.find(
+            (line) => line.line_item.product_id === avataxLine.itemCode
+          );
 
         if (itemLine) {
           const itemTaxLine: ItemTaxLineDTO = {
